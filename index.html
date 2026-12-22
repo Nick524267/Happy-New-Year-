@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>С Новым годом! 🎄</title>
+<link rel="preload" as="image" href="tree.jpg" fetchpriority="high">
 <style>
   * {
     margin: 0;
@@ -32,7 +33,7 @@
     display: flex;
   }
 
-  /* Слой звёзд и снега — ПОЗАДИ контента */
+  /* Слой звёзд и снега — позади контента */
   .bg-layer {
     position: fixed;
     inset: 0;
@@ -49,7 +50,6 @@
   }
   @keyframes twinkle { 0%,100%{opacity:.15} 50%{opacity:.9} }
 
-  /* Снежинки падают из-за экрана (снаружи вьюпорта и за контентом) */
   .snowflake {
     position: absolute;
     top: -40px;
@@ -66,7 +66,8 @@
     12% { opacity: var(--opacity, .8); }
     88% { opacity: var(--opacity, .8); }
     100% {
-      transform: translate3d(var(--drift, 40px), 118vh, 0) rotate(var(--spin, 360deg)) scale(var(--scale, 1));
+      transform: translate3d(var(--drift, 40px), 118vh, 0)
+                 rotate(var(--spin, 360deg)) scale(var(--scale, 1));
       opacity: 0;
     }
   }
@@ -75,7 +76,7 @@
     margin: auto;
     text-align: center;
     z-index: 10;
-    padding: calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
+    padding: 20px 18px 28px;
     position: relative;
     width: 100%;
     max-height: 100dvh;
@@ -107,53 +108,78 @@
     margin: 0 auto 16px;
     color: #ffe4e1;
     opacity: 0;
-    animation: fadeIn 1.8s ease .8s forwards;
+    animation: fadeIn 1.2s ease .3s forwards;
   }
   @keyframes fadeIn { to { opacity: 1; } }
 
-  /* Фото в рамке — вписывается в экран */
-  .photo-frame {
+  /* Зона ёлки: фото + подарок под ним */
+  .tree-area {
     position: relative;
     display: inline-block;
-    max-width: min(90vw, 620px);
-    max-height: 44dvh;
+    line-height: 0;
+  }
+
+  .photo-frame {
+    position: relative;
+    width: min(90vw, 620px, 58dvh);
+    aspect-ratio: 4 / 3;
     border-radius: 20px;
     overflow: hidden;
     border: 3px solid rgba(255, 215, 0, .7);
     animation: frameGlow 4s ease-in-out infinite alternate;
-    flex-shrink: 1;
+    background: #141a33;
   }
   @keyframes frameGlow {
     from { box-shadow: 0 14px 40px rgba(0,0,0,.65), 0 0 18px rgba(255,170,80,.25); }
     to   { box-shadow: 0 14px 40px rgba(0,0,0,.65), 0 0 42px rgba(255,190,100,.6); }
   }
 
+  /* Плейсхолдер, пока фото грузится */
+  .photo-frame::before {
+    content: "❄";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.6rem;
+    color: rgba(255,255,255,.35);
+    background:
+      radial-gradient(circle at 50% 40%, rgba(255,215,0,.18), transparent 60%),
+      linear-gradient(135deg, #1b2140, #2a1f3d);
+  }
+
   .photo-frame img {
+    position: relative;
+    z-index: 1;
     display: block;
-    max-width: 100%;
-    max-height: calc(44dvh - 6px);
-    width: auto;
-    height: auto;
-    object-fit: contain;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity .5s ease;
     animation: photoBreathe 8s ease-in-out infinite;
   }
+  .photo-frame img.loaded { opacity: 1; }
+
   @keyframes photoBreathe {
     0%, 100% { transform: scale(1); }
     50%      { transform: scale(1.025); }
   }
 
-  /* Подарок — без выделения и фоновых артефактов */
+  /* Подарок — прямо под ёлкой (под нижним краем фото) */
   .gift {
-    position: relative;
-    margin: 18px auto 0;
+    position: absolute;
+    left: 50%;
+    bottom: -22px;
+    margin-left: -38px;
     width: 76px;
     height: 76px;
     cursor: pointer;
-    flex-shrink: 0;
+    z-index: 5;
+    line-height: 1;
     background: transparent;
     border: none;
-    user-select: none;
-    -webkit-user-select: none;
     animation: bounce 2s infinite;
   }
   @keyframes bounce {
@@ -215,14 +241,14 @@
   .hint {
     font-size: .82rem;
     color: #aaa;
-    margin-top: 8px;
+    margin-top: 40px;
     opacity: 0;
-    animation: fadeIn 2s ease 2.2s forwards;
+    animation: fadeIn 1.5s ease 1s forwards;
   }
 
   .surprise {
     max-width: 520px;
-    margin: 6px auto 0;
+    margin: 4px auto 0;
     font-size: clamp(.88rem, 2.1vw, 1.05rem);
     color: #ffd9a0;
     opacity: 0;
@@ -233,18 +259,14 @@
   }
   .surprise.show { opacity: 1; transform: none; }
 
-  /* Верхние кнопки */
-  .controls {
+  /* Кнопки — фиксированные, не смещаются */
+  #musicBtn,
+  #exitFs {
     position: fixed;
-    top: calc(14px + env(safe-area-inset-top));
-    right: calc(14px + env(safe-area-inset-right));
+    top: 14px;
     z-index: 100;
-    display: flex;
-    gap: 10px;
-  }
-
-  .ctrl-btn {
-    width: 48px; height: 48px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     border: 2px solid rgba(255, 215, 0, .85);
     background: radial-gradient(circle at 30% 30%, #ffe082, #d4a017 70%);
@@ -252,15 +274,30 @@
     font-size: 1.3rem;
     line-height: 1;
     cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 18px rgba(255, 200, 80, .4);
     transition: transform .2s ease;
     user-select: none;
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
-  .ctrl-btn:hover { transform: scale(1.08); }
-  .ctrl-btn:active { transform: scale(.94); }
+
+  #musicBtn { right: 14px; }
+
+  #exitFs {
+    left: 14px;
+    display: none;
+    font-size: 1.2rem;
+  }
+  body.fs #exitFs { display: flex; }
+
+  #musicBtn:hover,
+  #exitFs:hover { transform: scale(1.08); }
+
+  #musicBtn:active,
+  #exitFs:active { transform: scale(.94); }
 
   #musicBtn.playing {
     animation: musicPulse 1.6s ease-in-out infinite;
@@ -273,28 +310,32 @@
   @media (max-height: 680px) {
     .title { font-size: clamp(1.4rem, 5vw, 2.4rem); margin-bottom: 6px; }
     .message { margin-bottom: 10px; line-height: 1.35; }
-    .photo-frame { max-height: 38dvh; }
-    .photo-frame img { max-height: calc(38dvh - 6px); }
-    .gift { width: 64px; height: 64px; margin-top: 12px; }
+    .photo-frame { width: min(90vw, 620px, 48dvh); }
+
+    .gift {
+      width: 64px;
+      height: 64px;
+      margin-left: -32px;
+      bottom: -18px;
+    }
     .gift-box { width: 64px; height: 46px; }
     .gift-lid { width: 74px; height: 16px; left: -5px; }
     .gift-ribbon { width: 10px; height: 46px; top: 16px; }
     .gift-bow { font-size: 1.5rem; top: -11px; }
+
     .hint { display: none; }
+    .surprise { margin-top: 26px; }
   }
 </style>
 </head>
 <body>
   <audio id="bgm" src="music.mp3" loop preload="auto"></audio>
 
-  <div class="controls">
-    <button class="ctrl-btn" id="musicBtn" title="Включить музыку">
-      <span id="musicIcon">🎵</span>
-    </button>
-    <button class="ctrl-btn" id="fullBtn" title="Полный экран">
-      <span id="fullIcon">⛶</span>
-    </button>
-  </div>
+  <button id="musicBtn" title="Включить музыку">
+    <span id="musicIcon">🎵</span>
+  </button>
+
+  <button id="exitFs" title="Выйти из полного экрана">✕</button>
 
   <div class="bg-layer" id="bgLayer"></div>
 
@@ -306,27 +347,40 @@
       Ты — моё самое большое чудо. 💝
     </p>
 
-    <div class="photo-frame">
-      <img src="tree.jpg" alt="Новогодняя ёлка">
+    <div class="tree-area">
+      <div class="photo-frame">
+        <img id="treeImg"
+             src="tree.jpg"
+             alt="Новогодняя ёлка"
+             decoding="async"
+             fetchpriority="high"
+             onload="this.classList.add('loaded')">
+      </div>
+
+      <div class="gift" id="gift" role="button" tabindex="0" aria-label="Открыть подарок">
+        <div class="gift-bow">🎀</div>
+        <div class="gift-ribbon"></div>
+        <div class="gift-box"></div>
+        <div class="gift-lid"></div>
+      </div>
     </div>
 
-    <div class="gift" id="gift" role="button" tabindex="0" aria-label="Открыть подарок" onclick="openGift()">
-      <div class="gift-bow">🎀</div>
-      <div class="gift-ribbon"></div>
-      <div class="gift-box"></div>
-      <div class="gift-lid"></div>
-    </div>
     <p class="hint">Нажми на подарок · потряси телефон ❄️</p>
+
     <p class="surprise" id="surprise">
       🎁 Внутри — целый год с тобой. Спасибо, что ты есть. Люблю! ❤️
     </p>
   </div>
 
 <script>
-  /* ---------- Звёзды и снег ПОЗАДИ контента ---------- */
+  /* ---------- Если фото уже в кэше ---------- */
+  const treeImg = document.getElementById('treeImg');
+  if (treeImg.complete) treeImg.classList.add('loaded');
+
+  /* ---------- Звёзды и снег ---------- */
   const bgLayer = document.getElementById('bgLayer');
 
-  for (let i = 0; i < 55; i++) {
+  for (let i = 0; i < 45; i++) {
     const st = document.createElement('div');
     st.className = 'star';
     st.style.left = Math.random() * 100 + 'vw';
@@ -345,13 +399,11 @@
     s.className = 'snowflake';
     s.textContent = snowChars[Math.floor(Math.random() * snowChars.length)];
 
-    const startLeft = opts.left !== undefined
-      ? opts.left
-      : (Math.random() * 120 - 10); // от -10vw до 110vw — из-за экрана
+    const left = opts.left !== undefined ? opts.left : (Math.random() * 120 - 10);
     const size = opts.size !== undefined ? opts.size : (Math.random() * 1.4 + 0.5);
-    const dur = opts.duration !== undefined ? opts.duration : (Math.random() * 6 + 6);
+    const dur  = opts.duration !== undefined ? opts.duration : (Math.random() * 6 + 6);
 
-    s.style.left = startLeft + 'vw';
+    s.style.left = left + 'vw';
     s.style.fontSize = size + 'em';
     s.style.setProperty('--opacity', (Math.random() * 0.55 + 0.35).toFixed(2));
     s.style.setProperty('--drift', ((Math.random() * 2 - 1) * 18).toFixed(0) + 'vw');
@@ -363,13 +415,12 @@
     setTimeout(() => s.remove(), (dur + (opts.delay || 0)) * 1000 + 300);
   }
 
-  // Фоновый снег
-  setInterval(() => createSnow(), 350);
-  for (let i = 0; i < 35; i++) createSnow({ delay: i * 0.12 });
+  // Меньше частиц на старте — быстрее запуск
+  for (let i = 0; i < 18; i++) createSnow({ delay: i * 0.12 });
+  setInterval(() => createSnow(), 450);
 
-  // Лавина при тряске / клике
   let burstCooldown = 0;
-  function snowBurst(count = 45) {
+  function snowBurst(count = 50) {
     const now = Date.now();
     if (now - burstCooldown < 450) return;
     burstCooldown = now;
@@ -383,7 +434,7 @@
     }
   }
 
-  /* ---------- Тряска телефона (devicemotion) ---------- */
+  /* ---------- Тряска телефона ---------- */
   let lastAcc = null;
   let motionAttached = false;
 
@@ -396,8 +447,7 @@
       const dx = cur.x - lastAcc.x;
       const dy = cur.y - lastAcc.y;
       const dz = cur.z - lastAcc.z;
-      const delta = Math.hypot(dx, dy, dz);
-      if (delta > 13) snowBurst(50);
+      if (Math.hypot(dx, dy, dz) > 13) snowBurst(50);
     }
     lastAcc = cur;
   }
@@ -410,9 +460,12 @@
         typeof DeviceMotionEvent.requestPermission === 'function') {
       try {
         const res = await DeviceMotionEvent.requestPermission();
-        if (res === 'granted') window.addEventListener('devicemotion', onDeviceMotion);
-        else motionAttached = false;
-      } catch (err) {
+        if (res === 'granted') {
+          window.addEventListener('devicemotion', onDeviceMotion);
+        } else {
+          motionAttached = false;
+        }
+      } catch {
         motionAttached = false;
       }
     } else if ('DeviceMotionEvent' in window) {
@@ -431,64 +484,66 @@
     mBtn.title = on ? 'Выключить музыку' : 'Включить музыку';
   }
 
-  mBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    enableMotion();
+  function startAudio() {
+    if (!bgm.paused) return;
+    bgm.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+  }
+
+  function toggleMusic() {
     if (bgm.paused) {
       bgm.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
     } else {
       bgm.pause();
       setPlaying(false);
     }
-  });
-
-  function tryAutoplay() {
-    bgm.play()
-      .then(() => setPlaying(true))
-      .catch(() => {});
   }
+
+  // Пробуем запустить сразу, не дожидаясь полной загрузки страницы
+  bgm.play().then(() => setPlaying(true)).catch(() => {});
 
   bgm.addEventListener('error', () => {
     mIcon.textContent = '🔇';
     mBtn.title = 'Положи music.mp3 рядом с index.html';
   });
 
-  window.addEventListener('load', tryAutoplay);
-
   /* ---------- Полный экран ---------- */
-  const fullBtn  = document.getElementById('fullBtn');
-  const fullIcon = document.getElementById('fullIcon');
+  const exitBtn = document.getElementById('exitFs');
 
-  function updateFullIcon() {
-    const isFs = document.fullscreenElement || document.webkitFullscreenElement;
-    fullIcon.textContent = isFs ? '⤢' : '⛶';
-    fullBtn.title = isFs ? 'Выйти из полного экрана' : 'Полный экран';
-  }
+  async function enterFullscreen() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
 
-  async function toggleFullscreen() {
     const el = document.documentElement;
-    const isFs = document.fullscreenElement || document.webkitFullscreenElement;
-
     try {
-      if (!isFs) {
-        if (el.requestFullscreen) await el.requestFullscreen();
-        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-      } else {
-        if (document.exitFullscreen) await document.exitFullscreen();
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      if (el.requestFullscreen) {
+        await el.requestFullscreen({ navigationUI: 'hide' });
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
       }
     } catch (e) {}
-    updateFullIcon();
   }
 
-  fullBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    enableMotion();
-    toggleFullscreen();
-  });
+  async function exitFullscreen() {
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        await document.exitFullscreen();
+      } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    } catch (e) {}
+  }
 
-  document.addEventListener('fullscreenchange', updateFullIcon);
-  document.addEventListener('webkitfullscreenchange', updateFullIcon);
+  function onFsChange() {
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    document.body.classList.toggle('fs', isFs);
+  }
+
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+
+  exitBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    exitFullscreen();
+  });
 
   /* ---------- Подарок ---------- */
   function openGift() {
@@ -496,31 +551,51 @@
     g.classList.toggle('open');
     document.getElementById('surprise')
       .classList.toggle('show', g.classList.contains('open'));
-    enableMotion();
   }
 
-  /* ---------- Первое касание: музыка + разрешение на датчики ---------- */
-  let firstTouchDone = false;
-  function onFirstInteraction(e) {
-    if (e.target && e.target.closest && e.target.closest('.ctrl-btn')) return;
-    if (firstTouchDone) return;
-    firstTouchDone = true;
-    enableMotion();
-    if (bgm.paused) tryAutoplay();
-  }
-  ['pointerdown', 'touchstart', 'keydown'].forEach(ev =>
-    window.addEventListener(ev, onFirstInteraction, { passive: true })
-  );
+  /* ---------- Любое нажатие: полный экран + звук + датчики ---------- */
+  function onPointerDown(e) {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
 
-  /* ---------- Запасной вариант для ПК: двойной клик / резкое движение ---------- */
+    // Кнопка выхода не должна снова включать полный экран
+    if (target.closest('#exitFs')) return;
+
+    enterFullscreen();
+    enableMotion();
+
+    // Кнопка музыки переключает трек
+    if (target.closest('#musicBtn')) {
+      toggleMusic();
+      return;
+    }
+
+    startAudio();
+
+    // Подарок открывается по нажатию
+    if (target.closest('#gift')) {
+      openGift();
+    }
+  }
+
+  document.addEventListener('pointerdown', onPointerDown, true);
+
+  // Доступность подарка с клавиатуры
+  document.getElementById('gift').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openGift();
+    }
+  });
+
+  /* ---------- Запасной вариант для ПК: двойной клик / резкое движение мыши ---------- */
   window.addEventListener('dblclick', () => snowBurst(45));
 
   let lastMouseX = null, lastMouseT = 0;
   window.addEventListener('mousemove', (e) => {
     const now = performance.now();
     if (lastMouseX !== null && now - lastMouseT < 180) {
-      const dx = Math.abs(e.clientX - lastMouseX);
-      if (dx > 120) snowBurst(35);
+      if (Math.abs(e.clientX - lastMouseX) > 120) snowBurst(35);
     }
     lastMouseX = e.clientX;
     lastMouseT = now;
