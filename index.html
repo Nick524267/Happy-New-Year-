@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>С Новым годом! 🎄</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { min-height: 100%; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #0a0e27 0%, #1a1f3a 50%, #2a1f3d 100%);
+    background-attachment: fixed;
+    font-family: 'Georgia', serif;
+    overflow-x: hidden;
+    color: #fff;
+    display: flex;
+  }
+
+  /* Снежинки */
+  .snowflake {
+    position: fixed; top: -10px; color: #fff;
+    pointer-events: none;
+    animation: fall linear infinite;
+    z-index: 1;
+  }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+  /* Звёзды */
+  .star {
+    position: fixed; background: #fff; border-radius: 50%;
+    animation: twinkle 3s infinite;
+    z-index: 0;
+  }
+  @keyframes twinkle { 0%,100%{opacity:.2} 50%{opacity:1} }
+
+  .scene {
+    margin: auto;
+    text-align: center;
+    z-index: 10;
+    padding: 30px 20px 45px;
+    position: relative;
+    width: 100%;
+  }
+
+  .title {
+    font-size: clamp(2rem, 6vw, 4rem);
+    background: linear-gradient(45deg, #ffd700, #ff6b6b, #ffd700);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 18px;
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+  @keyframes glow {
+    from { filter: drop-shadow(0 0 10px rgba(255,215,0,.5)); }
+    to   { filter: drop-shadow(0 0 25px rgba(255,215,0,.9)); }
+  }
+
+  .message {
+    font-size: clamp(1rem, 2.5vw, 1.35rem);
+    line-height: 1.6;
+    max-width: 620px;
+    margin: 0 auto 28px;
+    color: #ffe4e1;
+    opacity: 0;
+    animation: fadeIn 2s ease 1s forwards;
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  /* Фото в рамке */
+  .photo-frame {
+    position: relative;
+    display: inline-block;
+    width: clamp(280px, 62vw, 560px);
+    border-radius: 22px;
+    overflow: hidden;
+    border: 3px solid rgba(255, 215, 0, .65);
+    animation: frameGlow 4s ease-in-out infinite alternate;
+  }
+  @keyframes frameGlow {
+    from { box-shadow: 0 14px 45px rgba(0,0,0,.65), 0 0 22px rgba(255,170,80,.25); }
+    to   { box-shadow: 0 14px 45px rgba(0,0,0,.65), 0 0 48px rgba(255,190,100,.55); }
+  }
+
+  .photo-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    animation: photoBreathe 8s ease-in-out infinite;
+  }
+  @keyframes photoBreathe {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.03); }
+  }
+
+  /* Подарок */
+  .gift {
+    position: relative;
+    margin: 32px auto 0;
+    width: 80px; height: 80px;
+    cursor: pointer;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  .gift-box {
+    position: absolute; bottom: 0; left: 0;
+    width: 80px; height: 60px;
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    border-radius: 4px;
+    box-shadow: 0 5px 15px rgba(0,0,0,.4);
+  }
+
+  .gift-lid {
+    position: absolute; top: 0; left: -5px;
+    width: 90px; height: 20px;
+    background: linear-gradient(135deg, #ff6b6b, #e74c3c);
+    border-radius: 4px;
+    transform-origin: left center;
+    transition: transform .6s ease;
+    z-index: 2;
+  }
+  .gift:hover .gift-lid,
+  .gift.open .gift-lid {
+    transform: rotate(-25deg) translateY(-10px);
+  }
+
+  .gift-ribbon {
+    position: absolute;
+    top: 20px; left: 50%;
+    transform: translateX(-50%);
+    width: 12px; height: 60px;
+    background: linear-gradient(180deg, #ffd700, #ffb800);
+    z-index: 3;
+    border-radius: 2px;
+  }
+
+  .gift-bow {
+    position: absolute; top: -15px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 2rem; z-index: 4;
+    animation: bowTwinkle 2s infinite;
+  }
+  @keyframes bowTwinkle {
+    0%,100% { transform: translateX(-50%) scale(1); }
+    50%     { transform: translateX(-50%) scale(1.1); }
+  }
+
+  .hint {
+    font-size: .9rem; color: #aaa; margin-top: 10px;
+    opacity: 0;
+    animation: fadeIn 2s ease 3s forwards;
+  }
+
+  .surprise {
+    max-width: 520px;
+    margin: 14px auto 0;
+    font-size: clamp(.95rem, 2.2vw, 1.15rem);
+    color: #ffd9a0;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .6s ease, transform .6s ease;
+    pointer-events: none;
+    min-height: 1.4em;
+  }
+  .surprise.show { opacity: 1; transform: none; }
+
+  /* Кнопка музыки */
+  #musicBtn {
+    position: fixed;
+    top: 18px; right: 18px;
+    z-index: 100;
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 215, 0, .85);
+    background: radial-gradient(circle at 30% 30%, #ffe082, #d4a017 70%);
+    color: #3a2a00;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 18px rgba(255, 200, 80, .45);
+    transition: transform .2s ease;
+    user-select: none;
+  }
+  #musicBtn:hover { transform: scale(1.08); }
+  #musicBtn:active { transform: scale(.95); }
+  #musicBtn.playing { animation: musicPulse 1.6s ease-in-out infinite; }
+  @keyframes musicPulse {
+    0%, 100% { box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 14px rgba(255,200,80,.5); }
+    50%      { box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 30px rgba(255,220,120,.95); }
+  }
+</style>
+</head>
+<body>
+  <!-- Музыка: зацикленная -->
+  <audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+  <button id="musicBtn" title="Включить музыку">
+    <span id="musicIcon">🎵</span>
+  </button>
+
+  <div class="scene">
+    <h1 class="title">С Новым годом, родная! ✨</h1>
+    <p class="message">
+      Пусть этот год принесёт тебе столько счастья, сколько звёзд на небе,<br>
+      а каждый день будет наполнен теплом, любовью и волшебством.<br>
+      Ты — моё самое большое чудо. 💝
+    </p>
+
+    <!-- Фото 1 -->
+    <div class="photo-frame">
+      <img src="tree.jpg" alt="Новогодняя ёлка">
+    </div>
+
+    <!-- Подарок-сюрприз -->
+    <div class="gift" id="gift" onclick="openGift()">
+      <div class="gift-bow">🎀</div>
+      <div class="gift-ribbon"></div>
+      <div class="gift-box"></div>
+      <div class="gift-lid"></div>
+    </div>
+    <p class="hint">Нажми на подарок 🎁</p>
+    <p class="surprise" id="surprise">
+      🎁 Внутри — целый год с тобой. Спасибо, что ты есть. Люблю! ❤️
+    </p>
+  </div>
+
+<script>
+  /* ---------- Музыка ---------- */
+  const bgm   = document.getElementById('bgm');
+  const mBtn  = document.getElementById('musicBtn');
+  const mIcon = document.getElementById('musicIcon');
+
+  function setPlaying(on) {
+    mBtn.classList.toggle('playing', on);
+    mIcon.textContent = on ? '🎵' : '🔇';
+    mBtn.title = on ? 'Выключить музыку' : 'Включить музыку';
+  }
+
+  mBtn.addEventListener('click', () => {
+    if (bgm.paused) {
+      bgm.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    } else {
+      bgm.pause();
+      setPlaying(false);
+    }
+  });
+
+  // Браузеры не дают включить звук без действия пользователя:
+  // пробуем сразу, а если заблокировано — включаем по первому клику/тапу/клавише.
+  function tryAutoplay() {
+    bgm.play()
+      .then(() => { setPlaying(true); removeStartListeners(); })
+      .catch(() => { /* ждём действия пользователя */ });
+  }
+
+  function startByUser(e) {
+    if (e.target && e.target.closest && e.target.closest('#musicBtn')) return;
+    if (!bgm.paused) return;
+    tryAutoplay();
+  }
+
+  function removeStartListeners() {
+    ['pointerdown', 'keydown', 'touchstart'].forEach(ev =>
+      document.removeEventListener(ev, startByUser, true)
+    );
+  }
+
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev =>
+    document.addEventListener(ev, startByUser, true)
+  );
+
+  bgm.addEventListener('error', () => {
+    mIcon.textContent = '🔇';
+    mBtn.title = 'Положи music.mp3 рядом с index.html';
+  });
+
+  window.addEventListener('load', tryAutoplay);
+
+  /* ---------- Подарок ---------- */
+  function openGift() {
+    const g = document.getElementById('gift');
+    g.classList.toggle('open');
+    document.getElementById('surprise')
+      .classList.toggle('show', g.classList.contains('open'));
+  }
+
+  /* ---------- Снежинки ---------- */
+  const snowChars = ['❄','❅','❆','•','*'];
+  function createSnow() {
+    const s = document.createElement('div');
+    s.className = 'snowflake';
+    s.textContent = snowChars[Math.floor(Math.random() * snowChars.length)];
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.fontSize = (Math.random() * 1.5 + 0.5) + 'em';
+    s.style.animationDuration = (Math.random() * 5 + 5) + 's';
+    s.style.animationDelay = Math.random() * 5 + 's';
+    s.style.opacity = Math.random() * 0.6 + 0.4;
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 15000);
+  }
+  setInterval(createSnow, 300);
+  for (let i = 0; i < 30; i++) setTimeout(createSnow, i * 100);
+
+  /* ---------- Звёзды ---------- */
+  for (let i = 0; i < 50; i++) {
+    const st = document.createElement('div');
+    st.className = 'star';
+    st.style.left = Math.random() * 100 + 'vw';
+    st.style.top = Math.random() * 60 + 'vh';
+    const size = Math.random() * 2 + 1;
+    st.style.width = size + 'px';
+    st.style.height = size + 'px';
+    st.style.animationDelay = Math.random() * 3 + 's';
+    document.body.appendChild(st);
+  }
+</script>
+</body>
+</html>
