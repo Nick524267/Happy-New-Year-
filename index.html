@@ -21,6 +21,7 @@
 
   html, body {
     width: 100%;
+    height: 100vh;
     height: 100dvh;
     overflow: hidden;
   }
@@ -31,6 +32,52 @@
     color: #fff;
     position: relative;
     display: flex;
+  }
+
+  /* ---------- Стартовый экран ---------- */
+  .intro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: linear-gradient(180deg, #0a0e27 0%, #1a1f3a 50%, #2a1f3d 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: opacity .6s ease, visibility .6s ease;
+  }
+
+  .intro-overlay.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .intro-icon {
+    font-size: clamp(3rem, 12vw, 4.2rem);
+    margin-bottom: 18px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .intro-text {
+    font-size: clamp(1.3rem, 4.5vw, 2rem);
+    color: #ffe4b5;
+    text-shadow: 0 0 18px rgba(255, 215, 0, .45);
+    line-height: 1.4;
+    transition: transform .35s ease, color .35s ease;
+  }
+
+  .intro-overlay.thanks .intro-text {
+    color: #ffd700;
+    transform: scale(1.08);
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: .85; }
+    50%      { transform: scale(1.12); opacity: 1; }
   }
 
   /* Слой звёзд и снега — позади контента */
@@ -76,7 +123,7 @@
     margin: auto;
     text-align: center;
     z-index: 10;
-    padding: 20px 18px 28px;
+    padding: 20px 18px 24px;
     position: relative;
     width: 100%;
     max-height: 100dvh;
@@ -87,7 +134,7 @@
   }
 
   .title {
-    font-size: clamp(1.7rem, 6vw, 3.6rem);
+    font-size: clamp(1.6rem, 5.6vw, 3.4rem);
     background: linear-gradient(45deg, #ffd700, #ff6b6b, #ffd700);
     -webkit-background-clip: text;
     background-clip: text;
@@ -102,32 +149,34 @@
   }
 
   .message {
-    font-size: clamp(.9rem, 2.4vw, 1.25rem);
-    line-height: 1.5;
+    font-size: clamp(.85rem, 2.3vw, 1.2rem);
+    line-height: 1.45;
     max-width: 620px;
-    margin: 0 auto 16px;
+    margin: 0 auto 14px;
     color: #ffe4e1;
     opacity: 0;
     animation: fadeIn 1.2s ease .3s forwards;
   }
   @keyframes fadeIn { to { opacity: 1; } }
 
-  /* Зона ёлки: фото + подарок под ним */
+  /* Зона ёлки: фото, а под ним — подарок */
   .tree-area {
-    position: relative;
-    display: inline-block;
-    line-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: normal;
   }
 
   .photo-frame {
     position: relative;
-    width: min(90vw, 620px, 58dvh);
+    width: min(88vw, 600px, 48dvh);
     aspect-ratio: 4 / 3;
     border-radius: 20px;
     overflow: hidden;
     border: 3px solid rgba(255, 215, 0, .7);
     animation: frameGlow 4s ease-in-out infinite alternate;
     background: #141a33;
+    flex-shrink: 0;
   }
   @keyframes frameGlow {
     from { box-shadow: 0 14px 40px rgba(0,0,0,.65), 0 0 18px rgba(255,170,80,.25); }
@@ -167,12 +216,10 @@
     50%      { transform: scale(1.025); }
   }
 
-  /* Подарок — прямо под ёлкой (под нижним краем фото) */
+  /* Подарок строго ПОД фото ёлки */
   .gift {
-    position: absolute;
-    left: 50%;
-    bottom: -22px;
-    margin-left: -38px;
+    position: relative;
+    margin-top: 8px;
     width: 76px;
     height: 76px;
     cursor: pointer;
@@ -180,11 +227,12 @@
     line-height: 1;
     background: transparent;
     border: none;
+    flex-shrink: 0;
     animation: bounce 2s infinite;
   }
   @keyframes bounce {
-    0%,100% { transform: translateY(0); }
-    50%     { transform: translateY(-8px); }
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
   }
 
   .gift * {
@@ -234,14 +282,14 @@
     animation: bowTwinkle 2s infinite;
   }
   @keyframes bowTwinkle {
-    0%,100% { transform: translateX(-50%) scale(1); }
-    50%     { transform: translateX(-50%) scale(1.08); }
+    0%, 100% { transform: translateX(-50%) scale(1); }
+    50%      { transform: translateX(-50%) scale(1.08); }
   }
 
   .hint {
-    font-size: .82rem;
+    font-size: .8rem;
     color: #aaa;
-    margin-top: 40px;
+    margin-top: 10px;
     opacity: 0;
     animation: fadeIn 1.5s ease 1s forwards;
   }
@@ -249,7 +297,7 @@
   .surprise {
     max-width: 520px;
     margin: 4px auto 0;
-    font-size: clamp(.88rem, 2.1vw, 1.05rem);
+    font-size: clamp(.85rem, 2.1vw, 1.05rem);
     color: #ffd9a0;
     opacity: 0;
     transform: translateY(8px);
@@ -259,19 +307,19 @@
   }
   .surprise.show { opacity: 1; transform: none; }
 
-  /* Кнопки — фиксированные, не смещаются */
+  /* Кнопки — строго фиксированы */
   #musicBtn,
   #exitFs {
     position: fixed;
-    top: 14px;
-    z-index: 100;
-    width: 48px;
-    height: 48px;
+    top: calc(12px + env(safe-area-inset-top));
+    z-index: 200;
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
     border: 2px solid rgba(255, 215, 0, .85);
     background: radial-gradient(circle at 30% 30%, #ffe082, #d4a017 70%);
     color: #3a2a00;
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     line-height: 1;
     cursor: pointer;
     display: flex;
@@ -284,12 +332,14 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  #musicBtn { right: 14px; }
+  #musicBtn {
+    right: calc(12px + env(safe-area-inset-right));
+  }
 
   #exitFs {
-    left: 14px;
+    left: calc(12px + env(safe-area-inset-left));
     display: none;
-    font-size: 1.2rem;
+    font-size: 1.15rem;
   }
   body.fs #exitFs { display: flex; }
 
@@ -303,20 +353,19 @@
     animation: musicPulse 1.6s ease-in-out infinite;
   }
   @keyframes musicPulse {
-    0%,100% { box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 14px rgba(255,200,80,.5); }
+    0%, 100% { box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 14px rgba(255,200,80,.5); }
     50%      { box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 30px rgba(255,220,120,.95); }
   }
 
   @media (max-height: 680px) {
-    .title { font-size: clamp(1.4rem, 5vw, 2.4rem); margin-bottom: 6px; }
-    .message { margin-bottom: 10px; line-height: 1.35; }
-    .photo-frame { width: min(90vw, 620px, 48dvh); }
+    .title { font-size: clamp(1.35rem, 4.8vw, 2.3rem); margin-bottom: 6px; }
+    .message { margin-bottom: 8px; line-height: 1.32; }
+    .photo-frame { width: min(88vw, 600px, 42dvh); }
 
     .gift {
       width: 64px;
       height: 64px;
-      margin-left: -32px;
-      bottom: -18px;
+      margin-top: 6px;
     }
     .gift-box { width: 64px; height: 46px; }
     .gift-lid { width: 74px; height: 16px; left: -5px; }
@@ -324,13 +373,22 @@
     .gift-bow { font-size: 1.5rem; top: -11px; }
 
     .hint { display: none; }
-    .surprise { margin-top: 26px; }
+    .surprise { margin-top: 4px; }
   }
 </style>
 </head>
 <body>
-  <audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+  <audio id="bgm" src="music.mp3" loop preload="auto" playsinline></audio>
 
+  <!-- Стартовый экран -->
+  <div class="intro-overlay" id="introOverlay">
+    <div>
+      <div class="intro-icon" id="introIcon">❄️</div>
+      <p class="intro-text" id="introText">нажми на экран пожалуйста)</p>
+    </div>
+  </div>
+
+  <!-- Кнопки -->
   <button id="musicBtn" title="Включить музыку">
     <span id="musicIcon">🎵</span>
   </button>
@@ -340,7 +398,7 @@
   <div class="bg-layer" id="bgLayer"></div>
 
   <div class="scene">
-    <h1 class="title">С Новым годом, родная! ✨</h1>
+    <h1 class="title">С Новым годом, каток! ✨</h1>
     <p class="message">
       Пусть этот год принесёт тебе столько счастья, сколько звёзд на небе,<br>
       а каждый день будет наполнен теплом, любовью и волшебством.<br>
@@ -373,7 +431,7 @@
   </div>
 
 <script>
-  /* ---------- Если фото уже в кэше ---------- */
+  /* ---------- Фото из кэша ---------- */
   const treeImg = document.getElementById('treeImg');
   if (treeImg.complete) treeImg.classList.add('loaded');
 
@@ -415,7 +473,6 @@
     setTimeout(() => s.remove(), (dur + (opts.delay || 0)) * 1000 + 300);
   }
 
-  // Меньше частиц на старте — быстрее запуск
   for (let i = 0; i < 18; i++) createSnow({ delay: i * 0.12 });
   setInterval(() => createSnow(), 450);
 
@@ -452,22 +509,21 @@
     lastAcc = cur;
   }
 
-  async function enableMotion() {
+  function enableMotion() {
     if (motionAttached) return;
     motionAttached = true;
 
     if (typeof DeviceMotionEvent !== 'undefined' &&
         typeof DeviceMotionEvent.requestPermission === 'function') {
-      try {
-        const res = await DeviceMotionEvent.requestPermission();
-        if (res === 'granted') {
-          window.addEventListener('devicemotion', onDeviceMotion);
-        } else {
-          motionAttached = false;
-        }
-      } catch {
-        motionAttached = false;
-      }
+      DeviceMotionEvent.requestPermission()
+        .then(res => {
+          if (res === 'granted') {
+            window.addEventListener('devicemotion', onDeviceMotion);
+          } else {
+            motionAttached = false;
+          }
+        })
+        .catch(() => { motionAttached = false; });
     } else if ('DeviceMotionEvent' in window) {
       window.addEventListener('devicemotion', onDeviceMotion);
     }
@@ -486,20 +542,23 @@
 
   function startAudio() {
     if (!bgm.paused) return;
-    bgm.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    const p = bgm.play();
+    if (p && p.then) {
+      p.then(() => setPlaying(true)).catch(() => setPlaying(false));
+    }
   }
 
   function toggleMusic() {
     if (bgm.paused) {
-      bgm.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+      const p = bgm.play();
+      if (p && p.then) {
+        p.then(() => setPlaying(true)).catch(() => setPlaying(false));
+      }
     } else {
       bgm.pause();
       setPlaying(false);
     }
   }
-
-  // Пробуем запустить сразу, не дожидаясь полной загрузки страницы
-  bgm.play().then(() => setPlaying(true)).catch(() => {});
 
   bgm.addEventListener('error', () => {
     mIcon.textContent = '🔇';
@@ -509,23 +568,25 @@
   /* ---------- Полный экран ---------- */
   const exitBtn = document.getElementById('exitFs');
 
-  async function enterFullscreen() {
+  function enterFullscreen() {
     if (document.fullscreenElement || document.webkitFullscreenElement) return;
 
     const el = document.documentElement;
     try {
       if (el.requestFullscreen) {
-        await el.requestFullscreen({ navigationUI: 'hide' });
+        const p = el.requestFullscreen({ navigationUI: 'hide' });
+        if (p && p.catch) p.catch(() => {});
       } else if (el.webkitRequestFullscreen) {
         el.webkitRequestFullscreen();
       }
     } catch (e) {}
   }
 
-  async function exitFullscreen() {
+  function exitFullscreen() {
     try {
       if (document.fullscreenElement && document.exitFullscreen) {
-        await document.exitFullscreen();
+        const p = document.exitFullscreen();
+        if (p && p.catch) p.catch(() => {});
       } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
         document.webkitExitFullscreen();
       }
@@ -540,11 +601,6 @@
   document.addEventListener('fullscreenchange', onFsChange);
   document.addEventListener('webkitfullscreenchange', onFsChange);
 
-  exitBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    exitFullscreen();
-  });
-
   /* ---------- Подарок ---------- */
   function openGift() {
     const g = document.getElementById('gift');
@@ -553,34 +609,72 @@
       .classList.toggle('show', g.classList.contains('open'));
   }
 
-  /* ---------- Любое нажатие: полный экран + звук + датчики ---------- */
-  function onPointerDown(e) {
-    const target = e.target;
-    if (!(target instanceof Element)) return;
+  /* ---------- Старт по нажатию на экран ---------- */
+  const introOverlay = document.getElementById('introOverlay');
+  const introText = document.getElementById('introText');
+  const introIcon = document.getElementById('introIcon');
+  let started = false;
 
-    // Кнопка выхода не должна снова включать полный экран
-    if (target.closest('#exitFs')) return;
+  function beginApp() {
+    if (started) return;
+    started = true;
 
+    // Важно: вызовы прямо в обработчике клика, без await перед ними
+    enterFullscreen();
+    startAudio();
+    enableMotion();
+
+    introText.textContent = 'спасибо';
+    introIcon.textContent = '🎄';
+    introOverlay.classList.add('thanks');
+
+    setTimeout(() => {
+      introOverlay.classList.add('hide');
+      setTimeout(() => introOverlay.remove(), 700);
+    }, 900);
+  }
+
+  introOverlay.addEventListener('click', (e) => {
+    e.stopPropagation();
+    beginApp();
+  });
+
+  introOverlay.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      beginApp();
+    }
+  });
+
+  /* ---------- Любое нажатие после старта ---------- */
+  exitBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    exitFullscreen();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!started) return;
+    if (!(e.target instanceof Element)) return;
+
+    // Кнопка выхода — не входить снова в полноэкранный режим
+    if (e.target.closest('#exitFs')) return;
+
+    // Любое нажатие — полный экран
     enterFullscreen();
     enableMotion();
 
-    // Кнопка музыки переключает трек
-    if (target.closest('#musicBtn')) {
+    // Кнопка музыки
+    if (e.target.closest('#musicBtn')) {
       toggleMusic();
       return;
     }
 
-    startAudio();
-
-    // Подарок открывается по нажатию
-    if (target.closest('#gift')) {
+    // Подарок
+    if (e.target.closest('#gift')) {
       openGift();
     }
-  }
+  });
 
-  document.addEventListener('pointerdown', onPointerDown, true);
-
-  // Доступность подарка с клавиатуры
   document.getElementById('gift').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
@@ -588,7 +682,7 @@
     }
   });
 
-  /* ---------- Запасной вариант для ПК: двойной клик / резкое движение мыши ---------- */
+  /* ---------- Запасной снег для ПК ---------- */
   window.addEventListener('dblclick', () => snowBurst(45));
 
   let lastMouseX = null, lastMouseT = 0;
