@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>С Новым годом! 🎄</title>
 <link rel="preload" as="image" href="tree.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="globe.jpg">
+<link rel="preload" as="image" href="globe.png">
 <style>
   * {
     margin: 0;
@@ -434,7 +434,7 @@
     filter: blur(0);
   }
 
-  /* ---------- Стеклянный шар с картинкой и пожеланием ---------- */
+  /* ---------- Стеклянный шар (картинка + canvas-снег) ---------- */
   .globe-overlay {
     position: fixed;
     inset: 0;
@@ -463,8 +463,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
-    padding: 0 10px 26px;
+    gap: 12px;
+    padding: 0 10px 20px;
     transform: translateY(20px) scale(.94);
     opacity: 0;
     transition: transform .65s cubic-bezier(.2,.85,.25,1), opacity .5s ease;
@@ -485,217 +485,58 @@
 
   .globe-wrap {
     position: relative;
-    width: min(74vw, 320px, 42dvh);
-    aspect-ratio: 1;
-    margin-bottom: 22px;
-  }
-
-  /* Тень под шаром */
-  .globe-wrap::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    bottom: -28px;
-    transform: translateX(-50%);
-    width: 72%;
-    height: 16px;
-    border-radius: 50%;
-    background: radial-gradient(ellipse, rgba(0,0,0,.55), transparent 70%);
-    filter: blur(4px);
-    z-index: 0;
-    pointer-events: none;
+    width: min(80vw, 350px, 44dvh);
+    aspect-ratio: 1 / 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .globe-wrap.shake {
-    animation: globeWobble .5s ease-in-out;
+    animation: globeWobble .55s ease-in-out;
   }
 
   @keyframes globeWobble {
     0%   { transform: rotate(0deg); }
-    25%  { transform: rotate(-2.5deg); }
-    75%  { transform: rotate(2.5deg); }
+    25%  { transform: rotate(-2.2deg); }
+    75%  { transform: rotate(2.2deg); }
     100% { transform: rotate(0deg); }
   }
 
-  .snow-globe {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    border-radius: 50%;
-    overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, .55);
-    background:
-      radial-gradient(circle at 35% 28%, rgba(255,255,255,.5),
-        rgba(190,225,255,.15) 22%,
-        rgba(55,95,150,.5) 58%,
-        rgba(12,22,48,.92) 100%);
-    box-shadow:
-      inset 0 0 35px rgba(255,255,255,.25),
-      inset -14px -20px 42px rgba(0,0,0,.5),
-      0 20px 50px rgba(0,0,0,.7),
-      0 0 40px rgba(120,190,255,.35);
-  }
-
-  /* Картинка внутри шара */
-  .globe-scene {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    overflow: hidden;
-    border-radius: 50%;
-  }
-
-  .globe-scene img {
+  .globe-visual {
+    position: relative;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    filter:
+      drop-shadow(0 18px 26px rgba(0, 0, 0, .65))
+      drop-shadow(0 0 26px rgba(140, 200, 255, .28));
+  }
+
+  .globe-img {
     display: block;
-    transform: scale(1.14) translate3d(var(--px, 0px), var(--py, 0px), 0);
-    transition: transform .25s ease-out;
-    filter: saturate(1.05) contrast(1.03);
-    will-change: transform;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
-  .globe-scene::after {
-    content: "";
+  /* Запасной контур, если canvas недоступен (открытие через file://) */
+  .key-failed .globe-img {
+    clip-path: url(#globeSilhouette);
+  }
+
+  .globe-canvas {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 50% 45%,
-      transparent 48%,
-      rgba(5,10,25,.35) 82%,
-      rgba(5,10,25,.72) 100%);
+    width: 100%;
+    height: 100%;
     pointer-events: none;
-  }
-
-  /* Снежная подложка-сугроб */
-  .globe-ground {
-    position: absolute;
-    left: -12%;
-    right: -12%;
-    bottom: -10%;
-    height: 36%;
     z-index: 2;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse at 50% 100%, #ffffff 0%, rgba(255,255,255,.96) 32%, rgba(215,238,255,.75) 58%, transparent 78%),
-      radial-gradient(ellipse at 30% 85%, rgba(255,255,255,.9), transparent 55%),
-      radial-gradient(ellipse at 72% 90%, rgba(255,255,255,.85), transparent 50%);
-    filter: blur(1px);
+    /* внутренний контур стеклянного шара: cx 50.5%, cy 46.2%, r 43.2% */
+    clip-path: circle(43.2% at 50.5% 46.2%);
   }
 
-  /* Блики стекла */
-  .globe-shine {
-    position: absolute;
-    top: 9%;
-    left: 15%;
-    width: 24%;
-    height: 15%;
-    border-radius: 50%;
-    background: radial-gradient(ellipse, rgba(255,255,255,.98), transparent 70%);
-    transform: rotate(-30deg);
-    filter: blur(1px);
-    z-index: 6;
-    pointer-events: none;
-  }
-
-  .snow-globe::before {
-    content: "";
-    position: absolute;
-    left: 6%;
-    top: 4%;
-    width: 56%;
-    height: 32%;
-    border-radius: 50%;
-    background: linear-gradient(160deg,
-      rgba(255,255,255,.75),
-      rgba(255,255,255,.15) 45%,
-      transparent 70%);
-    transform: rotate(-18deg);
-    filter: blur(3px);
-    pointer-events: none;
-    z-index: 5;
-  }
-
-  .snow-globe::after {
-    content: "";
-    position: absolute;
-    left: 16%;
-    bottom: 5%;
-    width: 68%;
-    height: 20%;
-    border-radius: 50%;
-    background: radial-gradient(ellipse, rgba(180,225,255,.5), transparent 70%);
-    filter: blur(5px);
-    pointer-events: none;
-    z-index: 5;
-  }
-
-  /* Снег внутри шара */
-  .globe-snow {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    z-index: 3;
-  }
-
-  .snow-particle {
-    position: absolute;
-    bottom: -6px;
-    left: var(--x);
-    width: var(--size);
-    height: var(--size);
-    border-radius: 50%;
-    background: radial-gradient(circle, #fff 0%, #cfeaff 70%, transparent 100%);
-    opacity: .85;
-    filter: blur(var(--blur, 0px)) drop-shadow(0 0 3px rgba(200, 235, 255, .9));
-    animation: globeSnow var(--dur) linear var(--delay) infinite;
-    will-change: transform, opacity;
-  }
-
-  @keyframes globeSnow {
-    0%   { transform: translate3d(0, 0, 0) scale(.7); opacity: 0; }
-    8%   { opacity: var(--op, .9); }
-    85%  { opacity: var(--op, .9); }
-    100% { transform: translate3d(var(--drift), -270px, 0) scale(1.05); opacity: 0; }
-  }
-
-  .globe-wrap.shake .snow-particle {
-    animation: globeSwirl .65s ease-in-out infinite alternate;
-  }
-
-  @keyframes globeSwirl {
-    0%   { transform: translate3d(0, 0, 0) scale(.9); opacity: .9; }
-    100% { transform: translate3d(var(--swirl), -190px, 0) scale(1.5); opacity: .1; }
-  }
-
-  /* Основание шара */
-  .globe-stand {
-    position: absolute;
-    left: 50%;
-    bottom: -20px;
-    transform: translateX(-50%);
-    width: 56%;
-    height: 26px;
-    z-index: 1;
-    border-radius: 6px 6px 16px 16px;
-    background: linear-gradient(180deg, #c98b4a 0%, #8b5a2b 35%, #4a2c12 100%);
-    box-shadow: 0 10px 20px rgba(0,0,0,.6), inset 0 2px 3px rgba(255,255,255,.35);
-  }
-
-  .globe-stand::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: -6px;
-    transform: translateX(-50%);
-    width: 110%;
-    height: 10px;
-    border-radius: 50%;
-    background: linear-gradient(180deg, #f0c27b, #a9702f);
-    box-shadow: 0 2px 6px rgba(0,0,0,.4), inset 0 1px 2px rgba(255,255,255,.5);
-  }
-
-  /* Пожелание под шаром */
   .globe-wish {
     max-width: min(82vw, 360px);
     text-align: center;
@@ -832,12 +673,29 @@
 
     .hint { display: none; }
 
-    .globe-wrap { width: min(68vw, 230px, 32dvh); }
+    .globe-wrap { width: min(70vw, 250px, 34dvh); }
     .globe-wish { font-size: .85rem; padding: 8px 12px; }
   }
 </style>
 </head>
 <body>
+  <!-- SVG-контур шара (запасной вариант, если canvas недоступен) -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <clipPath id="globeSilhouette" clipPathUnits="objectBoundingBox">
+        <circle cx="0.505" cy="0.462" r="0.446"/>
+        <path d="M0.145 0.735 L0.855 0.735
+                 C0.878 0.748 0.888 0.820 0.895 0.870
+                 C0.935 0.895 0.940 0.940 0.905 0.965
+                 C0.875 0.990 0.840 0.998 0.780 0.998
+                 L0.220 0.998
+                 C0.160 0.998 0.125 0.990 0.095 0.965
+                 C0.060 0.940 0.065 0.895 0.105 0.870
+                 C0.112 0.820 0.122 0.748 0.145 0.735 Z"/>
+      </clipPath>
+    </defs>
+  </svg>
+
   <audio id="bgm" src="music.mp3" loop preload="auto" playsinline></audio>
 
   <!-- Гирлянда -->
@@ -920,15 +778,10 @@
       <div class="globe-title">Пожелание для зайки ✨</div>
 
       <div class="globe-wrap" id="globeWrap">
-        <div class="snow-globe">
-          <div class="globe-scene">
-            <img id="globeSceneImg" src="globe.jpg" alt="Новогоднее фото">
-          </div>
-          <div class="globe-ground"></div>
-          <div class="globe-snow" id="globeSnow"></div>
-          <div class="globe-shine"></div>
+        <div class="globe-visual" id="globeVisual">
+          <img id="globeImg" class="globe-img" src="globe.png" alt="Стеклянный шар">
+          <canvas id="globeCanvas" class="globe-canvas" width="700" height="700"></canvas>
         </div>
-        <div class="globe-stand"></div>
       </div>
 
       <p class="globe-wish">
@@ -942,7 +795,7 @@
   const treeImg = document.getElementById('treeImg');
   if (treeImg.complete) treeImg.classList.add('loaded');
 
-  /* ---------- Звёзды и снег ---------- */
+  /* ---------- Звёзды и снег на фоне ---------- */
   const bgLayer = document.getElementById('bgLayer');
 
   for (let i = 0; i < 45; i++) {
@@ -1012,33 +865,419 @@
     garlandTimer = setTimeout(() => garland.classList.remove('bright'), 1400);
   }
 
-  /* ---------- Снежный шар ---------- */
-  const globeOverlay = document.getElementById('globeOverlay');
-  const globeWrap = document.getElementById('globeWrap');
-  const globeSnow = document.getElementById('globeSnow');
-  const globeSceneImg = document.getElementById('globeSceneImg');
-  const globeClose = document.getElementById('globeClose');
+  /* ---------- Удаление белого фона картинки шара ---------- */
+  const globeImg = document.getElementById('globeImg');
+  const globeVisual = document.getElementById('globeVisual');
+  const imgCandidates = ['globe.png', 'globe.jpg', 'globe.jpeg', 'globe.webp'];
+  let candidateIndex = 0;
+  let globeImgKeyed = false;
 
-  for (let i = 0; i < 64; i++) {
-    const p = document.createElement('span');
-    p.className = 'snow-particle';
-    p.style.setProperty('--x', (Math.random() * 88 + 6).toFixed(1) + '%');
-    p.style.setProperty('--size', (Math.random() * 3.4 + 1.6).toFixed(1) + 'px');
-    p.style.setProperty('--drift', (Math.random() * 54 - 27).toFixed(0) + 'px');
-    p.style.setProperty('--swirl', (Math.random() * 140 - 70).toFixed(0) + 'px');
-    p.style.setProperty('--dur', (Math.random() * 6 + 7).toFixed(1) + 's');
-    p.style.setProperty('--delay', (-Math.random() * 8).toFixed(1) + 's');
-    p.style.setProperty('--blur', (Math.random() * 1.1).toFixed(2) + 'px');
-    p.style.setProperty('--op', (Math.random() * 0.35 + 0.55).toFixed(2));
-    globeSnow.appendChild(p);
+  globeImg.addEventListener('error', () => {
+    candidateIndex++;
+    if (candidateIndex < imgCandidates.length) {
+      globeImg.src = imgCandidates[candidateIndex];
+    }
+  });
+
+  function keyOutWhiteBackground(img) {
+    if (globeImgKeyed) return;
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    globeImgKeyed = true;
+
+    try {
+      const maxDim = 900;
+      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.max(1, Math.round(img.naturalWidth * scale));
+      const h = Math.max(1, Math.round(img.naturalHeight * scale));
+
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const imageData = ctx.getImageData(0, 0, w, h); // может бросить SecurityError на file://
+      const data = imageData.data;
+
+      const visited = new Uint8Array(w * h);
+      const queue = [];
+      const isNearWhite = (idx) => {
+        const o = idx * 4;
+        const r = data[o], g = data[o + 1], b = data[o + 2];
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        return r > 230 && g > 230 && b > 230 && (max - min) < 24;
+      };
+
+      function enqueue(x, y) {
+        if (x < 0 || y < 0 || x >= w || y >= h) return;
+        const idx = y * w + x;
+        if (visited[idx]) return;
+        if (!isNearWhite(idx)) return;
+        visited[idx] = 1;
+        queue.push(idx);
+      }
+
+      for (let x = 0; x < w; x++) {
+        enqueue(x, 0);
+        enqueue(x, h - 1);
+      }
+      for (let y = 0; y < h; y++) {
+        enqueue(0, y);
+        enqueue(w - 1, y);
+      }
+
+      let qHead = 0;
+      while (qHead < queue.length) {
+        const idx = queue[qHead++];
+        const x = idx % w;
+        const y = (idx / w) | 0;
+        data[idx * 4 + 3] = 0;
+
+        enqueue(x + 1, y);
+        enqueue(x - 1, y);
+        enqueue(x, y + 1);
+        enqueue(x, y - 1);
+      }
+
+      // Мягкое сглаживание светлой каймы вокруг контура
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const idx = y * w + x;
+          if (visited[idx]) continue;
+
+          if (visited[idx - 1] || visited[idx + 1] ||
+              visited[idx - w] || visited[idx + w]) {
+            const o = idx * 4;
+            const r = data[o], g = data[o + 1], b = data[o + 2];
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+            if (lum > 205 && (max - min) < 45) {
+              const t = Math.max(0, Math.min(1, (245 - lum) / 45));
+              data[o + 3] = Math.round(255 * (0.12 + 0.88 * t));
+            }
+          }
+        }
+      }
+
+      ctx.putImageData(imageData, 0, 0);
+
+      const pngUrl = c.toDataURL('image/png');
+      if (pngUrl && pngUrl.length > 100) {
+        globeImg.src = pngUrl;
+      }
+    } catch (err) {
+      // file:// или CORS — используем SVG-контур из CSS
+      globeVisual.classList.add('key-failed');
+    }
   }
 
+  globeImg.addEventListener('load', () => keyOutWhiteBackground(globeImg));
+  if (globeImg.complete && globeImg.naturalWidth) {
+    keyOutWhiteBackground(globeImg);
+  }
+
+  /* ---------- Снег внутри стеклянного шара (Canvas) ---------- */
+  const globeOverlay = document.getElementById('globeOverlay');
+  const globeWrap = document.getElementById('globeWrap');
+  const globeCanvas = document.getElementById('globeCanvas');
+  const gctx = globeCanvas.getContext('2d');
+  const globeClose = document.getElementById('globeClose');
+
+  // Геометрия картинки в нормированных координатах 0..1000
+  const GLOBE = {
+    cx: 505,
+    cy: 462,
+    r: 432,
+    groundCenterY: 724,
+    groundCurve: 0.00115
+  };
+
+  function globeGroundY(x) {
+    const dx = x - GLOBE.cx;
+    return GLOBE.groundCenterY - GLOBE.groundCurve * dx * dx;
+  }
+
+  function randomPointInGlobe() {
+    for (let tries = 0; tries < 30; tries++) {
+      const a = Math.random() * Math.PI * 2;
+      const rad = Math.sqrt(Math.random()) * (GLOBE.r - 28);
+      const x = GLOBE.cx + Math.cos(a) * rad;
+      const y = GLOBE.cy + Math.sin(a) * rad;
+      if (y < globeGroundY(x) - 14) return { x, y };
+    }
+    return { x: GLOBE.cx, y: GLOBE.cy };
+  }
+
+  function makeSnowSprite(size = 96) {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(
+      size / 2, size / 2, 0,
+      size / 2, size / 2, size / 2
+    );
+    g.addColorStop(0,    'rgba(255,255,255,1)');
+    g.addColorStop(0.22, 'rgba(255,255,255,0.96)');
+    g.addColorStop(0.55, 'rgba(232,246,255,0.55)');
+    g.addColorStop(1,    'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+    ctx.fill();
+    return c;
+  }
+
+  let snowSprite = null;
+  let globeParticles = [];
+  let globeParticlesReady = false;
   let globeOpen = false;
+  let globeRaf = null;
+  let globeLastT = 0;
+  let shakeEnergy = 0;
   let globeShakeTimer = null;
+
+  function createGlobeParticle(initial = false) {
+    const z = Math.random(); // 0 — дальний план, 1 — ближний
+    const pos = initial ? randomPointInGlobe() : { x: GLOBE.cx, y: GLOBE.cy - 150 };
+
+    return {
+      x: pos.x,
+      y: pos.y,
+      z,
+      r: 1.3 + z * 2.6 + Math.random() * 0.8,
+      vx: (Math.random() * 2 - 1) * 9,
+      vy: 6 + z * 10 + Math.random() * 6,
+      swayAmp: 10 + Math.random() * 20,
+      swaySpeed: 0.6 + Math.random() * 1.2,
+      swayPhase: Math.random() * Math.PI * 2,
+      baseOpacity: 0.32 + z * 0.55,
+      age: initial ? (2 + Math.random() * 3) : 0,
+      swirlFactor: 0.55 + Math.random() * 0.85,
+      swirlDir: Math.random() > 0.5 ? 1 : -1
+    };
+  }
+
+  function ensureGlobeParticles() {
+    if (globeParticlesReady) return;
+    globeParticlesReady = true;
+    snowSprite = makeSnowSprite(96);
+    globeParticles = [];
+    const count = 118;
+    for (let i = 0; i < count; i++) {
+      globeParticles.push(createGlobeParticle(true));
+    }
+  }
+
+  function respawnParticle(p) {
+    let pos = null;
+
+    for (let tries = 0; tries < 25; tries++) {
+      const x = GLOBE.cx + (Math.random() * 2 - 1) * (GLOBE.r * 0.82);
+      const dx = x - GLOBE.cx;
+      const halfChord = Math.sqrt(Math.max(0, (GLOBE.r - 35) ** 2 - dx * dx));
+
+      const yMin = GLOBE.cy - halfChord + 18;
+      const yMax = Math.min(GLOBE.cy - 35, globeGroundY(x) - 70);
+
+      if (yMax > yMin + 10) {
+        const span = Math.min(120, (yMax - yMin) * 0.65);
+        const y = yMin + Math.random() * Math.max(20, span);
+        pos = { x, y };
+        break;
+      }
+    }
+
+    if (!pos) {
+      pos = {
+        x: GLOBE.cx + (Math.random() * 2 - 1) * 130,
+        y: GLOBE.cy - 160
+      };
+    }
+
+    p.x = pos.x;
+    p.y = pos.y;
+    p.age = 0;
+    p.vx = (Math.random() * 2 - 1) * 9;
+    p.vy = 6 + p.z * 10 + Math.random() * 6;
+    p.swayPhase = Math.random() * Math.PI * 2;
+  }
+
+  function updateGlobeSnow(dt) {
+    const d = Math.min(0.05, dt);
+
+    shakeEnergy = Math.max(0, shakeEnergy - d * 0.62);
+    const shake = Math.min(1, shakeEnergy * 1.15);
+
+    const maxR = GLOBE.r - 14;
+
+    for (const p of globeParticles) {
+      p.age += d;
+
+      const sway = Math.sin(p.age * p.swaySpeed + p.swayPhase) * p.swayAmp;
+      let dx = (p.vx + sway) * d;
+      let dy = p.vy * d;
+
+      if (shake > 0.01) {
+        const rx = p.x - GLOBE.cx;
+        const ry = p.y - GLOBE.cy;
+        const dist = Math.hypot(rx, ry) || 1;
+
+        // Касательная к центру + подъём вверх
+        const tx = -ry / dist * p.swirlDir;
+        const ty =  rx / dist * p.swirlDir;
+
+        const radialFactor = 0.35 + 0.65 * Math.min(1, dist / 220);
+        const swirlForce = (430 + 360 * p.z) * p.swirlFactor * shake * radialFactor;
+        const liftForce  = -320 * shake * (0.45 + p.z * 0.55);
+
+        dx += tx * swirlForce * d;
+        dy += (ty * swirlForce + liftForce) * d;
+
+        // Небольшое турбулентное дрожание
+        dx += (Math.random() * 2 - 1) * 85 * shake * d;
+        dy += (Math.random() * 2 - 1) * 85 * shake * d;
+      }
+
+      p.x += dx;
+      p.y += dy;
+
+      const gy = globeGroundY(p.x);
+
+      // Достигли снежной поверхности
+      if (p.y >= gy - 6) {
+        if (shake > 0.16) {
+          // При тряске — отскок вверх
+          p.y = gy - 10;
+          p.vy = -(30 + Math.random() * 55) * shake;
+          p.vx += (Math.random() * 2 - 1) * 90 * shake;
+        } else {
+          respawnParticle(p);
+          continue;
+        }
+      }
+
+      // Держим внутри стеклянного шара
+      const rx = p.x - GLOBE.cx;
+      const ry = p.y - GLOBE.cy;
+      const dist = Math.hypot(rx, ry);
+
+      if (dist > maxR) {
+        const nx = rx / dist;
+        const ny = ry / dist;
+        p.x = GLOBE.cx + nx * maxR;
+        p.y = GLOBE.cy + ny * maxR;
+
+        // Мягко отражаем от стенки
+        p.vx -= nx * 25;
+        p.vy -= ny * 25;
+      }
+    }
+  }
+
+  function drawGlobeSnow() {
+    if (!snowSprite) return;
+
+    const W = 1000;
+    const H = 1000;
+
+    gctx.setTransform(1, 0, 0, 1, 0, 0);
+    gctx.clearRect(0, 0, globeCanvas.width, globeCanvas.height);
+
+    gctx.save();
+    gctx.setTransform(
+      globeCanvas.width / W, 0,
+      0, globeCanvas.height / H,
+      0, 0
+    );
+
+    // Внутренний контур стеклянного шара
+    gctx.beginPath();
+    gctx.arc(GLOBE.cx, GLOBE.cy, GLOBE.r, 0, Math.PI * 2);
+    gctx.clip();
+
+    for (const p of globeParticles) {
+      const fadeIn = Math.min(1, p.age / 1.1);
+      if (fadeIn <= 0.01) continue;
+
+      const gy = globeGroundY(p.x);
+      const bottomFade = Math.max(0, Math.min(1, (gy - p.y) / 58));
+      if (bottomFade <= 0.01) continue;
+
+      const distCenter = Math.hypot(p.x - GLOBE.cx, p.y - GLOBE.cy);
+      const edgeFade = Math.max(0, Math.min(1, (GLOBE.r - 10 - distCenter) / 28));
+      if (edgeFade <= 0.01) continue;
+
+      const alpha = fadeIn * p.baseOpacity * bottomFade * edgeFade;
+      if (alpha <= 0.008) continue;
+
+      const spriteSize = p.r * 7.5;
+
+      gctx.globalAlpha = alpha;
+      gctx.drawImage(
+        snowSprite,
+        p.x - spriteSize / 2,
+        p.y - spriteSize / 2,
+        spriteSize,
+        spriteSize
+      );
+    }
+
+    gctx.restore();
+  }
+
+  function resizeGlobeCanvas() {
+    const rect = globeVisual.getBoundingClientRect();
+    const cssSize = Math.max(rect.width, rect.height);
+    if (cssSize < 10) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const size = Math.min(900, Math.round(cssSize * dpr));
+
+    if (globeCanvas.width !== size || globeCanvas.height !== size) {
+      globeCanvas.width = size;
+      globeCanvas.height = size;
+      drawGlobeSnow();
+    }
+  }
+
+  function globeTick(t) {
+    if (!globeOpen) {
+      globeRaf = null;
+      return;
+    }
+
+    if (!globeLastT) globeLastT = t;
+    const dt = (t - globeLastT) / 1000;
+    globeLastT = t;
+
+    updateGlobeSnow(dt);
+    drawGlobeSnow();
+
+    globeRaf = requestAnimationFrame(globeTick);
+  }
+
+  function startGlobeLoop() {
+    ensureGlobeParticles();
+    if (globeRaf) return;
+    globeLastT = 0;
+    globeRaf = requestAnimationFrame(globeTick);
+  }
+
+  function stopGlobeLoop() {
+    if (globeRaf) cancelAnimationFrame(globeRaf);
+    globeRaf = null;
+  }
 
   function openGlobe() {
     globeOpen = true;
     globeOverlay.classList.add('show');
+    shakeEnergy = Math.max(shakeEnergy, 0.42);
+
+    requestAnimationFrame(() => {
+      resizeGlobeCanvas();
+      startGlobeLoop();
+    });
   }
 
   function closeGlobe() {
@@ -1046,22 +1285,27 @@
     globeOverlay.classList.remove('show');
     globeWrap.classList.remove('shake');
     clearTimeout(globeShakeTimer);
+    stopGlobeLoop();
   }
 
   function triggerGlobeShake() {
     if (!globeOpen) return;
+
+    shakeEnergy = Math.min(1.15, Math.max(shakeEnergy, 0.95));
+
     globeWrap.classList.remove('shake');
     void globeWrap.offsetWidth;
     globeWrap.classList.add('shake');
+
     clearTimeout(globeShakeTimer);
-    globeShakeTimer = setTimeout(() => globeWrap.classList.remove('shake'), 1000);
+    globeShakeTimer = setTimeout(() => globeWrap.classList.remove('shake'), 650);
   }
 
-  function updateGlobeParallax(nx, ny) {
-    if (!globeSceneImg) return;
-    globeSceneImg.style.setProperty('--px', (nx * -9).toFixed(1) + 'px');
-    globeSceneImg.style.setProperty('--py', (ny * -7).toFixed(1) + 'px');
-  }
+  // Тап по самому шару — встряхнуть снег
+  globeWrap.addEventListener('click', (e) => {
+    e.stopPropagation();
+    triggerGlobeShake();
+  });
 
   globeClose.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -1073,6 +1317,10 @@
       e.stopPropagation();
       closeGlobe();
     }
+  });
+
+  window.addEventListener('resize', () => {
+    if (globeOpen) resizeGlobeCanvas();
   });
 
   /* ---------- Видео из подарка ---------- */
@@ -1188,6 +1436,7 @@
   function onDeviceMotion(e) {
     const a = e.accelerationIncludingGravity || e.acceleration;
     if (!a) return;
+
     const cur = { x: a.x || 0, y: a.y || 0, z: a.z || 0 };
 
     if (lastAcc) {
@@ -1210,7 +1459,6 @@
     const normG = Math.max(-1, Math.min(1, gamma / 35));
 
     applyTilt(normB * -6, normG * 7, normG * 6, normB * 4);
-    updateGlobeParallax(normG, normB);
   }
 
   function enableSensors() {
@@ -1429,7 +1677,7 @@
     }
   }, { passive: true });
 
-  /* ---------- ПК: параллакс от мыши + снег ---------- */
+  /* ---------- ПК: наклон по мыши + снег ---------- */
   window.addEventListener('dblclick', () => snowBurst(45));
 
   let lastMouseX = null;
@@ -1440,7 +1688,6 @@
     const ny = (e.clientY / window.innerHeight) * 2 - 1;
 
     applyTilt(ny * 4, nx * 6, nx * 6, ny * 4);
-    updateGlobeParallax(nx, ny);
 
     const now = performance.now();
     if (lastMouseX !== null && now - lastMouseT < 180) {
