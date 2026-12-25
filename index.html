@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>С Новым годом! 🎄</title>
 <link rel="preload" as="image" href="tree.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="globe.jpg">
 <style>
   * {
     margin: 0;
@@ -130,7 +131,7 @@
     50%      { transform: scale(1.12); opacity: 1; }
   }
 
-  /* Слой звёзд и снега — позади контента */
+  /* Слой звёзд и снега */
   .bg-layer {
     position: fixed;
     inset: 0;
@@ -216,7 +217,6 @@
     line-height: normal;
   }
 
-  /* Фото + параллакс + огонь камина */
   .photo-frame {
     position: relative;
     width: min(88vw, 600px, 48dvh);
@@ -236,7 +236,6 @@
     to   { box-shadow: 0 14px 40px rgba(0,0,0,.65), 0 0 42px rgba(255,190,100,.6); }
   }
 
-  /* Плейсхолдер, пока фото грузится */
   .photo-frame::before {
     content: "❄";
     position: absolute;
@@ -269,7 +268,6 @@
     50%      { transform: scale(1.025); }
   }
 
-  /* Тёплое мерцание камина поверх фото */
   .photo-frame::after {
     content: "";
     position: absolute;
@@ -292,7 +290,7 @@
     100% { opacity: .7;  transform: scale(1); }
   }
 
-  /* Два подарка под ёлкой */
+  /* Подарки */
   .gifts-row {
     display: flex;
     align-items: flex-end;
@@ -375,7 +373,6 @@
     50%      { transform: translateX(-50%) scale(1.08); }
   }
 
-  /* Синий подарок со снежным шаром */
   .gift.blue .gift-box {
     background: linear-gradient(135deg, #3b82f6, #1d4ed8);
     box-shadow: 0 5px 15px rgba(0,0,0,.4), 0 0 16px rgba(80,160,255,.35);
@@ -424,7 +421,6 @@
     transform: translate(var(--from-x, 0px), var(--from-y, 60px)) scale(.06) rotate(-5deg);
     filter: blur(8px);
     transform-origin: center center;
-    /* Замедленное появление */
     transition:
       opacity 1.1s ease,
       transform 1.7s cubic-bezier(.16, .84, .24, 1),
@@ -438,7 +434,7 @@
     filter: blur(0);
   }
 
-  /* ---------- Стеклянный шар с пожеланием ---------- */
+  /* ---------- Стеклянный шар с картинкой и пожеланием ---------- */
   .globe-overlay {
     position: fixed;
     inset: 0;
@@ -447,9 +443,9 @@
     align-items: center;
     justify-content: center;
     padding: 18px;
-    background: rgba(5, 8, 20, .55);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    background: rgba(5, 8, 20, .58);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -467,8 +463,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
-    padding: 0 10px 24px;
+    gap: 14px;
+    padding: 0 10px 26px;
     transform: translateY(20px) scale(.94);
     opacity: 0;
     transition: transform .65s cubic-bezier(.2,.85,.25,1), opacity .5s ease;
@@ -489,9 +485,36 @@
 
   .globe-wrap {
     position: relative;
-    width: min(72vw, 300px, 42dvh);
+    width: min(74vw, 320px, 42dvh);
     aspect-ratio: 1;
-    margin-bottom: 16px;
+    margin-bottom: 22px;
+  }
+
+  /* Тень под шаром */
+  .globe-wrap::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -28px;
+    transform: translateX(-50%);
+    width: 72%;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0,0,0,.55), transparent 70%);
+    filter: blur(4px);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .globe-wrap.shake {
+    animation: globeWobble .5s ease-in-out;
+  }
+
+  @keyframes globeWobble {
+    0%   { transform: rotate(0deg); }
+    25%  { transform: rotate(-2.5deg); }
+    75%  { transform: rotate(2.5deg); }
+    100% { transform: rotate(0deg); }
   }
 
   .snow-globe {
@@ -502,95 +525,190 @@
     overflow: hidden;
     border: 2px solid rgba(255, 255, 255, .55);
     background:
-      radial-gradient(circle at 35% 28%, rgba(255,255,255,.55),
-        rgba(190,225,255,.18) 22%,
-        rgba(55,95,150,.55) 58%,
+      radial-gradient(circle at 35% 28%, rgba(255,255,255,.5),
+        rgba(190,225,255,.15) 22%,
+        rgba(55,95,150,.5) 58%,
         rgba(12,22,48,.92) 100%);
     box-shadow:
       inset 0 0 35px rgba(255,255,255,.25),
-      inset -12px -18px 40px rgba(0,0,0,.45),
-      0 18px 45px rgba(0,0,0,.65),
-      0 0 35px rgba(120,190,255,.35);
+      inset -14px -20px 42px rgba(0,0,0,.5),
+      0 20px 50px rgba(0,0,0,.7),
+      0 0 40px rgba(120,190,255,.35);
   }
 
+  /* Картинка внутри шара */
+  .globe-scene {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    border-radius: 50%;
+  }
+
+  .globe-scene img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scale(1.14) translate3d(var(--px, 0px), var(--py, 0px), 0);
+    transition: transform .25s ease-out;
+    filter: saturate(1.05) contrast(1.03);
+    will-change: transform;
+  }
+
+  .globe-scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 45%,
+      transparent 48%,
+      rgba(5,10,25,.35) 82%,
+      rgba(5,10,25,.72) 100%);
+    pointer-events: none;
+  }
+
+  /* Снежная подложка-сугроб */
+  .globe-ground {
+    position: absolute;
+    left: -12%;
+    right: -12%;
+    bottom: -10%;
+    height: 36%;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 100%, #ffffff 0%, rgba(255,255,255,.96) 32%, rgba(215,238,255,.75) 58%, transparent 78%),
+      radial-gradient(ellipse at 30% 85%, rgba(255,255,255,.9), transparent 55%),
+      radial-gradient(ellipse at 72% 90%, rgba(255,255,255,.85), transparent 50%);
+    filter: blur(1px);
+  }
+
+  /* Блики стекла */
   .globe-shine {
     position: absolute;
-    top: 8%;
-    left: 14%;
-    width: 36%;
-    height: 22%;
+    top: 9%;
+    left: 15%;
+    width: 24%;
+    height: 15%;
     border-radius: 50%;
-    background: linear-gradient(180deg, rgba(255,255,255,.65), transparent);
-    transform: rotate(-25deg);
-    filter: blur(2px);
+    background: radial-gradient(ellipse, rgba(255,255,255,.98), transparent 70%);
+    transform: rotate(-30deg);
+    filter: blur(1px);
+    z-index: 6;
     pointer-events: none;
-    z-index: 4;
   }
 
+  .snow-globe::before {
+    content: "";
+    position: absolute;
+    left: 6%;
+    top: 4%;
+    width: 56%;
+    height: 32%;
+    border-radius: 50%;
+    background: linear-gradient(160deg,
+      rgba(255,255,255,.75),
+      rgba(255,255,255,.15) 45%,
+      transparent 70%);
+    transform: rotate(-18deg);
+    filter: blur(3px);
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .snow-globe::after {
+    content: "";
+    position: absolute;
+    left: 16%;
+    bottom: 5%;
+    width: 68%;
+    height: 20%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(180,225,255,.5), transparent 70%);
+    filter: blur(5px);
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* Снег внутри шара */
   .globe-snow {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    z-index: 1;
+    z-index: 3;
   }
 
   .snow-particle {
     position: absolute;
-    bottom: -4px;
+    bottom: -6px;
     left: var(--x);
     width: var(--size);
     height: var(--size);
     border-radius: 50%;
     background: radial-gradient(circle, #fff 0%, #cfeaff 70%, transparent 100%);
     opacity: .85;
-    filter: drop-shadow(0 0 3px rgba(200, 235, 255, .9));
+    filter: blur(var(--blur, 0px)) drop-shadow(0 0 3px rgba(200, 235, 255, .9));
     animation: globeSnow var(--dur) linear var(--delay) infinite;
     will-change: transform, opacity;
   }
 
   @keyframes globeSnow {
-    0%   { transform: translate(0, 0) scale(.8); opacity: 0; }
-    8%   { opacity: .9; }
-    100% { transform: translate(var(--drift), -240px) scale(1.1); opacity: 0; }
+    0%   { transform: translate3d(0, 0, 0) scale(.7); opacity: 0; }
+    8%   { opacity: var(--op, .9); }
+    85%  { opacity: var(--op, .9); }
+    100% { transform: translate3d(var(--drift), -270px, 0) scale(1.05); opacity: 0; }
   }
 
-  /* При тряске снег внутри шара взлетает и кружится */
   .globe-wrap.shake .snow-particle {
-    animation: globeSwirl .55s ease-in-out infinite alternate;
+    animation: globeSwirl .65s ease-in-out infinite alternate;
   }
 
   @keyframes globeSwirl {
-    0%   { transform: translate(0, 0) scale(.9); opacity: .9; }
-    100% { transform: translate(var(--swirl), -170px) scale(1.4); opacity: .25; }
+    0%   { transform: translate3d(0, 0, 0) scale(.9); opacity: .9; }
+    100% { transform: translate3d(var(--swirl), -190px, 0) scale(1.5); opacity: .1; }
   }
 
-  .globe-wish {
-    position: absolute;
-    left: 12%;
-    right: 12%;
-    bottom: 17%;
-    z-index: 3;
-    text-align: center;
-    font-size: clamp(.8rem, 2.8vw, 1.05rem);
-    line-height: 1.35;
-    color: #fff8e1;
-    text-shadow:
-      0 2px 10px rgba(0, 0, 0, .8),
-      0 0 12px rgba(255, 215, 0, .45);
-    pointer-events: none;
-  }
-
+  /* Основание шара */
   .globe-stand {
     position: absolute;
     left: 50%;
-    bottom: -16px;
+    bottom: -20px;
     transform: translateX(-50%);
-    width: 46%;
-    height: 20px;
+    width: 56%;
+    height: 26px;
     z-index: 1;
-    border-radius: 0 0 12px 12px;
-    background: linear-gradient(180deg, #8b5a2b, #4a2c12);
-    box-shadow: 0 8px 16px rgba(0,0,0,.5);
+    border-radius: 6px 6px 16px 16px;
+    background: linear-gradient(180deg, #c98b4a 0%, #8b5a2b 35%, #4a2c12 100%);
+    box-shadow: 0 10px 20px rgba(0,0,0,.6), inset 0 2px 3px rgba(255,255,255,.35);
+  }
+
+  .globe-stand::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -6px;
+    transform: translateX(-50%);
+    width: 110%;
+    height: 10px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #f0c27b, #a9702f);
+    box-shadow: 0 2px 6px rgba(0,0,0,.4), inset 0 1px 2px rgba(255,255,255,.5);
+  }
+
+  /* Пожелание под шаром */
+  .globe-wish {
+    max-width: min(82vw, 360px);
+    text-align: center;
+    font-size: clamp(.85rem, 2.8vw, 1.08rem);
+    line-height: 1.4;
+    color: #fff8e1;
+    background: rgba(10, 14, 39, .55);
+    border: 1px solid rgba(255, 215, 0, .45);
+    border-radius: 14px;
+    padding: 10px 16px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 8px 24px rgba(0,0,0,.45), 0 0 18px rgba(255,215,0,.15);
   }
 
   .globe-close {
@@ -714,7 +832,8 @@
 
     .hint { display: none; }
 
-    .globe-wrap { width: min(70vw, 240px, 34dvh); }
+    .globe-wrap { width: min(68vw, 230px, 32dvh); }
+    .globe-wish { font-size: .85rem; padding: 8px 12px; }
   }
 </style>
 </head>
@@ -793,7 +912,7 @@
            webkit-playsinline></video>
   </div>
 
-  <!-- Стеклянный шар с пожеланием -->
+  <!-- Стеклянный шар с картинкой и пожеланием -->
   <div class="globe-overlay" id="globeOverlay">
     <button class="globe-close" id="globeClose" title="Закрыть">✕</button>
 
@@ -802,14 +921,19 @@
 
       <div class="globe-wrap" id="globeWrap">
         <div class="snow-globe">
+          <div class="globe-scene">
+            <img id="globeSceneImg" src="globe.jpg" alt="Новогоднее фото">
+          </div>
+          <div class="globe-ground"></div>
           <div class="globe-snow" id="globeSnow"></div>
           <div class="globe-shine"></div>
-          <div class="globe-wish">
-            Пусть этот год исполнит все твои желания ✨
-          </div>
         </div>
         <div class="globe-stand"></div>
       </div>
+
+      <p class="globe-wish">
+        Пусть этот год исполнит все твои желания ✨
+      </p>
     </div>
   </div>
 
@@ -868,7 +992,7 @@
     const p = (i + 0.5) / bulbCount;
     const seg = p * 4;
     const local = seg - Math.floor(seg);
-    const y = 18 + 120 * local * (1 - local); // совпадает с кривой провода
+    const y = 18 + 120 * local * (1 - local);
 
     const b = document.createElement('div');
     b.className = 'bulb';
@@ -892,17 +1016,20 @@
   const globeOverlay = document.getElementById('globeOverlay');
   const globeWrap = document.getElementById('globeWrap');
   const globeSnow = document.getElementById('globeSnow');
+  const globeSceneImg = document.getElementById('globeSceneImg');
   const globeClose = document.getElementById('globeClose');
 
-  for (let i = 0; i < 48; i++) {
+  for (let i = 0; i < 64; i++) {
     const p = document.createElement('span');
     p.className = 'snow-particle';
-    p.style.setProperty('--x', (Math.random() * 84 + 8).toFixed(1) + '%');
-    p.style.setProperty('--size', (Math.random() * 3.2 + 1.8).toFixed(1) + 'px');
-    p.style.setProperty('--drift', (Math.random() * 50 - 25).toFixed(0) + 'px');
-    p.style.setProperty('--swirl', (Math.random() * 120 - 60).toFixed(0) + 'px');
+    p.style.setProperty('--x', (Math.random() * 88 + 6).toFixed(1) + '%');
+    p.style.setProperty('--size', (Math.random() * 3.4 + 1.6).toFixed(1) + 'px');
+    p.style.setProperty('--drift', (Math.random() * 54 - 27).toFixed(0) + 'px');
+    p.style.setProperty('--swirl', (Math.random() * 140 - 70).toFixed(0) + 'px');
     p.style.setProperty('--dur', (Math.random() * 6 + 7).toFixed(1) + 's');
     p.style.setProperty('--delay', (-Math.random() * 8).toFixed(1) + 's');
+    p.style.setProperty('--blur', (Math.random() * 1.1).toFixed(2) + 'px');
+    p.style.setProperty('--op', (Math.random() * 0.35 + 0.55).toFixed(2));
     globeSnow.appendChild(p);
   }
 
@@ -928,6 +1055,12 @@
     globeWrap.classList.add('shake');
     clearTimeout(globeShakeTimer);
     globeShakeTimer = setTimeout(() => globeWrap.classList.remove('shake'), 1000);
+  }
+
+  function updateGlobeParallax(nx, ny) {
+    if (!globeSceneImg) return;
+    globeSceneImg.style.setProperty('--px', (nx * -9).toFixed(1) + 'px');
+    globeSceneImg.style.setProperty('--py', (ny * -7).toFixed(1) + 'px');
   }
 
   globeClose.addEventListener('click', (e) => {
@@ -1063,8 +1196,6 @@
       const dz = cur.z - lastAcc.z;
 
       if (Math.hypot(dx, dy, dz) > 13) {
-        pulseGarland();
-        triggerGlobeShake();
         snowBurst(50);
       }
     }
@@ -1079,6 +1210,7 @@
     const normG = Math.max(-1, Math.min(1, gamma / 35));
 
     applyTilt(normB * -6, normG * 7, normG * 6, normB * 4);
+    updateGlobeParallax(normG, normB);
   }
 
   function enableSensors() {
@@ -1246,7 +1378,6 @@
     }
   });
 
-  /* Клавиатура для подарков */
   gift1.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
@@ -1309,6 +1440,7 @@
     const ny = (e.clientY / window.innerHeight) * 2 - 1;
 
     applyTilt(ny * 4, nx * 6, nx * 6, ny * 4);
+    updateGlobeParallax(nx, ny);
 
     const now = performance.now();
     if (lastMouseX !== null && now - lastMouseT < 180) {
