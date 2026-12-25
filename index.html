@@ -216,10 +216,10 @@
     50%      { transform: scale(1.025); }
   }
 
-  /* Подарок строго ПОД фото ёлки */
+  /* Подарок строго ПОД фото ёлки, опущен ниже */
   .gift {
     position: relative;
-    margin-top: 8px;
+    margin-top: 22px;
     width: 76px;
     height: 76px;
     cursor: pointer;
@@ -289,23 +289,46 @@
   .hint {
     font-size: .8rem;
     color: #aaa;
-    margin-top: 10px;
+    margin-top: 8px;
     opacity: 0;
     animation: fadeIn 1.5s ease 1s forwards;
   }
 
-  .surprise {
-    max-width: 520px;
-    margin: 4px auto 0;
-    font-size: clamp(.85rem, 2.1vw, 1.05rem);
-    color: #ffd9a0;
-    opacity: 0;
-    transform: translateY(8px);
-    transition: opacity .5s ease, transform .5s ease;
+  /* ---------- Видео-сюрприз из подарка ---------- */
+  .video-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
     pointer-events: none;
-    min-height: 1.3em;
   }
-  .surprise.show { opacity: 1; transform: none; }
+
+  #surpriseVideo {
+    width: auto;
+    height: auto;
+    max-width: min(88vw, 560px);
+    max-height: 60dvh;
+    border-radius: 18px;
+    border: 3px solid rgba(255, 215, 0, .8);
+    background: #000;
+    object-fit: contain;
+    box-shadow: 0 18px 55px rgba(0,0,0,.7), 0 0 45px rgba(255,190,100,.45);
+
+    opacity: 0;
+    /* Исходное состояние — маленькое видео в точке подарка */
+    transform: translate(var(--from-x, 0px), var(--from-y, 60px)) scale(.12);
+    transform-origin: center center;
+    transition: opacity .55s ease, transform .75s cubic-bezier(.2, .85, .25, 1);
+    will-change: transform, opacity;
+  }
+
+  .video-overlay.show #surpriseVideo {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
 
   /* Кнопки — строго фиксированы */
   #musicBtn,
@@ -360,12 +383,12 @@
   @media (max-height: 680px) {
     .title { font-size: clamp(1.35rem, 4.8vw, 2.3rem); margin-bottom: 6px; }
     .message { margin-bottom: 8px; line-height: 1.32; }
-    .photo-frame { width: min(88vw, 600px, 42dvh); }
+    .photo-frame { width: min(88vw, 600px, 40dvh); }
 
     .gift {
       width: 64px;
       height: 64px;
-      margin-top: 6px;
+      margin-top: 12px;
     }
     .gift-box { width: 64px; height: 46px; }
     .gift-lid { width: 74px; height: 16px; left: -5px; }
@@ -373,7 +396,6 @@
     .gift-bow { font-size: 1.5rem; top: -11px; }
 
     .hint { display: none; }
-    .surprise { margin-top: 4px; }
   }
 </style>
 </head>
@@ -398,7 +420,7 @@
   <div class="bg-layer" id="bgLayer"></div>
 
   <div class="scene">
-    <h1 class="title">С Новым годом, каток! ✨</h1>
+    <h1 class="title">С Новым годом, зайка! ✨</h1>
     <p class="message">
       Пусть этот год принесёт тебе столько счастья, сколько звёзд на небе,<br>
       а каждый день будет наполнен теплом, любовью и волшебством.<br>
@@ -423,11 +445,16 @@
       </div>
     </div>
 
-    <p class="hint">Нажми на подарок · потряси телефон ❄️</p>
+    <p class="hint">Нажми на подарок 🎁 · потряси телефон ❄️</p>
+  </div>
 
-    <p class="surprise" id="surprise">
-      🎁 Внутри — целый год с тобой. Спасибо, что ты есть. Люблю! ❤️
-    </p>
+  <!-- Видео-сюрприз -->
+  <div class="video-overlay" id="videoOverlay">
+    <video id="surpriseVideo"
+           src="video.mp4"
+           preload="metadata"
+           playsinline
+           webkit-playsinline></video>
   </div>
 
 <script>
@@ -601,13 +628,93 @@
   document.addEventListener('fullscreenchange', onFsChange);
   document.addEventListener('webkitfullscreenchange', onFsChange);
 
-  /* ---------- Подарок ---------- */
-  function openGift() {
-    const g = document.getElementById('gift');
-    g.classList.toggle('open');
-    document.getElementById('surprise')
-      .classList.toggle('show', g.classList.contains('open'));
+  /* ---------- Видео из подарка ---------- */
+  const gift = document.getElementById('gift');
+  const videoOverlay = document.getElementById('videoOverlay');
+  const surpriseVideo = document.getElementById('surpriseVideo');
+
+  const VIDEO_SHOW_MS = 11000;
+  let videoOpen = false;
+  let videoTimer = null;
+
+  function prepareVideoOrigin() {
+    // Измеряем, где видео окажется в центре, и считаем смещение от подарка
+    surpriseVideo.style.transition = 'none';
+    surpriseVideo.style.transform = 'none';
+
+    const vr = surpriseVideo.getBoundingClientRect();
+    const gr = gift.getBoundingClientRect();
+
+    const dx = (gr.left + gr.width / 2) - (vr.left + vr.width / 2);
+    const dy = (gr.top + gr.height / 2) - (vr.top + vr.height / 2);
+
+    surpriseVideo.style.setProperty('--from-x', dx.toFixed(1) + 'px');
+    surpriseVideo.style.setProperty('--from-y', dy.toFixed(1) + 'px');
+
+    // Принудительный reflow, затем возвращаем переход
+    void surpriseVideo.offsetWidth;
+    surpriseVideo.style.transition = '';
+    surpriseVideo.style.transform = '';
   }
+
+  function showVideo() {
+    clearTimeout(videoTimer);
+    videoOpen = true;
+    gift.classList.add('open');
+
+    // Сначала возвращаем в исходную маленькую точку у подарка
+    videoOverlay.classList.remove('show');
+    prepareVideoOrigin();
+    void surpriseVideo.offsetWidth;
+
+    // Запускаем воспроизведение и плавно показываем
+    try { surpriseVideo.currentTime = 0; } catch (e) {}
+    const p = surpriseVideo.play();
+    if (p && p.catch) p.catch(() => {});
+
+    videoOverlay.classList.add('show');
+
+    videoTimer = setTimeout(hideVideo, VIDEO_SHOW_MS);
+  }
+
+  function hideVideo() {
+    clearTimeout(videoTimer);
+    videoOpen = false;
+    videoOverlay.classList.remove('show');
+    gift.classList.remove('open');
+
+    // После завершения анимации останавливаем и сбрасываем видео
+    setTimeout(() => {
+      if (!videoOverlay.classList.contains('show')) {
+        try { surpriseVideo.pause(); } catch (e) {}
+        try { surpriseVideo.currentTime = 0; } catch (e) {}
+      }
+    }, 800);
+  }
+
+  function toggleVideo() {
+    if (videoOpen) hideVideo();
+    else showVideo();
+  }
+
+  surpriseVideo.addEventListener('error', () => {
+    if (videoOpen) hideVideo();
+  });
+
+  // Если видео короче 11 секунд — скрываем после окончания
+  surpriseVideo.addEventListener('ended', () => {
+    if (videoOpen) {
+      clearTimeout(videoTimer);
+      videoTimer = setTimeout(hideVideo, 400);
+    }
+  });
+
+  gift.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggleVideo();
+    }
+  });
 
   /* ---------- Старт по нажатию на экран ---------- */
   const introOverlay = document.getElementById('introOverlay');
@@ -619,7 +726,7 @@
     if (started) return;
     started = true;
 
-    // Важно: вызовы прямо в обработчике клика, без await перед ними
+    // Вызовы прямо в обработчике клика, без await перед ними
     enterFullscreen();
     startAudio();
     enableMotion();
@@ -671,14 +778,7 @@
 
     // Подарок
     if (e.target.closest('#gift')) {
-      openGift();
-    }
-  });
-
-  document.getElementById('gift').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      openGift();
+      toggleVideo();
     }
   });
 
